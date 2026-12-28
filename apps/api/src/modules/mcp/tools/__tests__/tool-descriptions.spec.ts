@@ -50,7 +50,7 @@ const tools = TOOL_CLASSES.flatMap((cls) =>
 
 describe("MCP tool parameters", () => {
   it("finds every tool", () => {
-    expect(tools.length).toBe(81);
+    expect(tools.length).toBe(83);
   });
 
   it.each(tools.map((tool) => [tool.name, tool] as const))(

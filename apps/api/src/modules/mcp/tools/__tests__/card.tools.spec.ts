@@ -1,7 +1,8 @@
 import type { z } from "zod";
 import { MCP_TOOL_METADATA_KEY } from "@rekog/mcp-nest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import type { CardService } from "../../../card/card.service.js";
 import { CreateCardSchema } from "../../../card/dto/card.dto.js";
 import { CardTools } from "../card.tools.js";
 
@@ -37,4 +38,29 @@ describe("create_card parameters", () => {
       ["position"],
     ]);
   });
+});
+
+describe("claude work", () => {
+  const args = { cardPublicId: "card_1234567" };
+  const request = {
+    user: { id: "user-1", name: "Ada", email: "ada@example.com" },
+  };
+
+  it.each(["startClaudeWork", "finishClaudeWork"] as const)(
+    "%s acts on the card as the signed-in user",
+    async (method) => {
+      const call = vi.fn().mockResolvedValue({ success: true });
+      const tools = new CardTools({
+        [method]: call,
+      } as unknown as CardService);
+
+      await expect(tools[method](args, undefined, request)).resolves.toEqual({
+        success: true,
+      });
+      expect(call).toHaveBeenCalledExactlyOnceWith({
+        ...args,
+        userId: "user-1",
+      });
+    },
+  );
 });

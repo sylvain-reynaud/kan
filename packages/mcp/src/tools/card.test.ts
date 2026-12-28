@@ -149,3 +149,25 @@ describe("create_card", () => {
     );
   });
 });
+
+describe("claude work", () => {
+  it.each([
+    { tool: "start_claude_work", method: "PUT" },
+    { tool: "finish_claude_work", method: "DELETE" },
+  ])("$tool sends $method to claude-work", async ({ tool, method }) => {
+    const { tools, request } = setup();
+    request.mockResolvedValueOnce({ success: true });
+
+    const result = await tools.get(tool)?.({ cardPublicId: "card-123456" });
+
+    expect(request).toHaveBeenCalledExactlyOnceWith(
+      method,
+      "/cards/card-123456/claude-work",
+    );
+    expect(result).toEqual({
+      content: [
+        { type: "text", text: JSON.stringify({ success: true }, null, 2) },
+      ],
+    });
+  });
+});
