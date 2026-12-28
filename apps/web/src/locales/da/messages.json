@@ -2890,6 +2890,18 @@
     ],
     "translation": "Kort"
   },
+  "Vb5FmB": {
+    "message": "Card actions",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/board/components/CardActionsButton.tsx",
+        33
+      ]
+    ],
+    "translation": ""
+  },
   "iQzw74": {
     "message": "Card archived",
     "placeholders": {},
@@ -4440,6 +4452,18 @@
     ],
     "translation": "Standardbrugernavn",
     "obsolete": true
+  },
+  "W_50sr": {
+    "message": "Del",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/board/components/CardContextMenu.tsx",
+        60
+      ]
+    ],
+    "translation": ""
   },
   "cnGeoo": {
     "message": "Delete",

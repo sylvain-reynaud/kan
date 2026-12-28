@@ -27,7 +27,7 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
         position: z
           .enum(["start", "end"])
           .optional()
-          .describe("Where to insert the card in the list (default: end)"),
+          .describe("Where to insert the card in the list (default: start)"),
       }),
     },
     async ({
@@ -46,7 +46,7 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
         dueDate,
         labelPublicIds: labelPublicIds ?? [],
         memberPublicIds: memberPublicIds ?? [],
-        position: position ?? "end",
+        position: position ?? "start",
       });
       return {
         content: [{ type: "text", text: JSON.stringify(data, null, 2) }],

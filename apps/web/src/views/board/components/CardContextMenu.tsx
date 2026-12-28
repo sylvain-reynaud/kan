@@ -3,7 +3,7 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import { addDays, format, isSameDay, startOfDay, startOfWeek } from "date-fns";
-import { useRef, useState } from "react";
+import { createContext, useRef, useState } from "react";
 import {
   HiArrowTopRightOnSquare,
   HiCheck,
@@ -22,6 +22,7 @@ import {
 import { twMerge } from "tailwind-merge";
 
 import type { CardInList } from "../boardUpdates";
+import type { CardMenuAction } from "../card-menu-shortcuts";
 import type { useCardQuickActions } from "../useCardQuickActions";
 import type { BoardDetail } from "~/utils/boardCache";
 import LabelIcon from "~/components/LabelIcon";
@@ -39,24 +40,66 @@ import { usePopup } from "~/providers/popup";
 import { isPlaceholderPublicId } from "~/utils/helpers";
 import { getCardMemberOptions } from "~/views/card/components/memberOptions";
 import { findCardInList } from "../boardUpdates";
+import {
+  CARD_MENU_SHORTCUTS,
+  getCardMenuAction,
+  isTypeaheadKey,
+  isTypingAhead,
+} from "../card-menu-shortcuts";
+
+export const OpenCardMenuContext = createContext<string | null>(null);
 
 const separator = <ContextMenu.Separator className={menuSeparatorClass} />;
 
+const shortcutProps = (action: CardMenuAction) => ({
+  "data-card-menu-action": action,
+  "aria-keyshortcuts": CARD_MENU_SHORTCUTS[action],
+});
+
+function ShortcutKey({ action }: { action: CardMenuAction }) {
+  return (
+    <kbd
+      aria-hidden="true"
+      className="ml-auto shrink-0 rounded-sm border border-light-300 px-1 font-sans text-[10px] leading-4 text-light-900 dark:border-dark-500 dark:text-dark-900"
+    >
+      {action === "delete" ? t`Del` : CARD_MENU_SHORTCUTS[action]}
+    </kbd>
+  );
+}
+
+function runAction(menu: HTMLElement, action: CardMenuAction) {
+  const item = menu.querySelector<HTMLElement>(
+    `[data-card-menu-action="${action}"]`,
+  );
+  if (item?.getAttribute("aria-haspopup") !== "menu") {
+    item?.click();
+    return;
+  }
+  // Unlike a click, Enter also moves the focus into a submenu that is already open.
+  item.focus({ preventScroll: true });
+  item.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+  );
+}
+
 function Submenu({
+  action,
   icon,
   label,
   children,
 }: {
+  action: CardMenuAction;
   icon: ReactNode;
   label: string;
   children: ReactNode;
 }) {
   return (
     <ContextMenu.Sub>
-      <ContextMenu.SubTrigger className={itemClass}>
+      <ContextMenu.SubTrigger className={itemClass} {...shortcutProps(action)}>
         {icon}
         {label}
-        <HiChevronRight className="ml-auto h-3 w-3 text-light-900 dark:text-dark-900" />
+        <ShortcutKey action={action} />
+        <HiChevronRight className="h-3 w-3 text-light-900 dark:text-dark-900" />
       </ContextMenu.SubTrigger>
       <ContextMenu.Portal>
         <ContextMenu.SubContent
@@ -130,7 +173,9 @@ export function CardContextMenu({
   const { showPopup } = usePopup();
   const { archive } = useCardArchive();
   const [cardPublicId, setCardPublicId] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
   const opensModal = useRef(false);
+  const lastTypedAt = useRef<number | null>(null);
 
   // One menu serves every card, so note which one was pressed. Anywhere else
   // keeps the browser's own menu.
@@ -144,6 +189,7 @@ export function CardContextMenu({
       return;
     }
     opensModal.current = false;
+    lastTypedAt.current = null;
     setCardPublicId(id);
   };
 
@@ -193,7 +239,7 @@ export function CardContextMenu({
   ];
 
   return (
-    <ContextMenu.Root>
+    <ContextMenu.Root onOpenChange={setIsOpen}>
       <ContextMenu.Trigger asChild>
         <div className="contents">
           <div
@@ -201,7 +247,9 @@ export function CardContextMenu({
             onContextMenu={pickCard}
             onPointerDown={(e) => e.pointerType !== "mouse" && pickCard(e)}
           >
-            {children}
+            <OpenCardMenuContext value={isOpen ? cardPublicId : null}>
+              {children}
+            </OpenCardMenuContext>
           </div>
         </div>
       </ContextMenu.Trigger>
@@ -211,8 +259,28 @@ export function CardContextMenu({
             className={contentClass}
             collisionPadding={8}
             aria-label={card.title}
-            // Keeps typing to find an item from firing the board's shortcuts.
-            onKeyDown={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              // Keeps typing to find an item from firing the board's shortcuts.
+              e.stopPropagation();
+              const isInSubmenu =
+                (e.target as HTMLElement).closest(
+                  "[data-radix-menu-content]",
+                ) !== e.currentTarget;
+              if (isInSubmenu) return;
+              const action = getCardMenuAction(e);
+              // A letter that continues a search isn't a shortcut.
+              if (
+                isTypeaheadKey(e) &&
+                (!action || isTypingAhead(lastTypedAt.current, e.timeStamp))
+              ) {
+                lastTypedAt.current = e.timeStamp;
+                return;
+              }
+              if (!action) return;
+              // Radix would otherwise also search the items for this letter.
+              e.preventDefault();
+              if (!e.repeat) runAction(e.currentTarget, action);
+            }}
             onCloseAutoFocus={(e) => {
               e.preventDefault();
               if (opensModal.current) return;
@@ -221,7 +289,11 @@ export function CardContextMenu({
                 ?.focus({ preventScroll: true });
             }}
           >
-            <ContextMenu.Item asChild className={itemClass}>
+            <ContextMenu.Item
+              asChild
+              className={itemClass}
+              {...shortcutProps("open")}
+            >
               <a
                 href={getCardHref(cardPublicId)}
                 target="_blank"
@@ -229,12 +301,14 @@ export function CardContextMenu({
               >
                 <HiArrowTopRightOnSquare className={iconClass} />
                 {t`Open in new tab`}
+                <ShortcutKey action="open" />
               </a>
             </ContextMenu.Item>
             {separator}
             {canEditCard && (
               <>
                 <Submenu
+                  action="labels"
                   icon={<HiOutlineTag className={iconClass} />}
                   label={t`Labels`}
                 >
@@ -268,6 +342,7 @@ export function CardContextMenu({
                 </Submenu>
                 {!isTemplate && (
                   <Submenu
+                    action="members"
                     icon={<HiOutlineUserGroup className={iconClass} />}
                     label={t`Members`}
                   >
@@ -292,6 +367,7 @@ export function CardContextMenu({
                   </Submenu>
                 )}
                 <Submenu
+                  action="dueDate"
                   icon={<HiOutlineCalendar className={iconClass} />}
                   label={t`Due date`}
                 >
@@ -340,6 +416,7 @@ export function CardContextMenu({
                   )}
                 </Submenu>
                 <Submenu
+                  action="move"
                   icon={<HiOutlineArrowRightCircle className={iconClass} />}
                   label={t`Move to`}
                 >
@@ -379,6 +456,7 @@ export function CardContextMenu({
             )}
             <ContextMenu.Item
               className={itemClass}
+              {...shortcutProps("copyLink")}
               onSelect={() =>
                 copy(
                   window.location.origin +
@@ -393,10 +471,12 @@ export function CardContextMenu({
             >
               <HiLink className={iconClass} />
               {t`Copy card link`}
+              <ShortcutKey action="copyLink" />
             </ContextMenu.Item>
             {ticketId && (
               <ContextMenu.Item
                 className={itemClass}
+                {...shortcutProps("copyTicketId")}
                 onSelect={() =>
                   copy(
                     ticketId,
@@ -410,11 +490,13 @@ export function CardContextMenu({
               >
                 <HiHashtag className={iconClass} />
                 {t`Copy ticket ID`}
+                <ShortcutKey action="copyTicketId" />
               </ContextMenu.Item>
             )}
             {canCreateCard && (
               <ContextMenu.Item
                 className={itemClass}
+                {...shortcutProps("duplicate")}
                 onSelect={() =>
                   actions.duplicate.mutate({
                     cardPublicId,
@@ -425,24 +507,29 @@ export function CardContextMenu({
               >
                 <HiOutlineDocumentDuplicate className={iconClass} />
                 {t`Duplicate card`}
+                <ShortcutKey action="duplicate" />
               </ContextMenu.Item>
             )}
             {canEditCard && !isTemplate && (
               <ContextMenu.Item
                 className={itemClass}
+                {...shortcutProps("archive")}
                 onSelect={() => archive.mutate({ cardPublicId })}
               >
                 <HiOutlineInboxStack className={iconClass} />
                 {t`Archive card`}
+                <ShortcutKey action="archive" />
               </ContextMenu.Item>
             )}
             {canDeleteCard && (
               <ContextMenu.Item
                 className={itemClass}
+                {...shortcutProps("delete")}
                 onSelect={() => openCardModal("DELETE_CARD")}
               >
                 <HiOutlineTrash className={iconClass} />
                 {t`Delete card`}
+                <ShortcutKey action="delete" />
               </ContextMenu.Item>
             )}
           </ContextMenu.Content>

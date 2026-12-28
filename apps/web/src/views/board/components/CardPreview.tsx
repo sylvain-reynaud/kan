@@ -9,6 +9,7 @@ interface CardPreviewProps {
 export default function CardPreview({ card, cardPrefix }: CardPreviewProps) {
   return (
     <Card
+      hasActions
       title={card.title}
       ticketNumber={
         card.cardNumber != null ? `${cardPrefix}-${card.cardNumber}` : null

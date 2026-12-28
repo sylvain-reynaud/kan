@@ -202,7 +202,7 @@ export function KeyboardShortcutProvider({
         return;
       case "ACTION":
         event.preventDefault();
-        node.shortcut.action();
+        if (!event.repeat) node.shortcut.action();
         currentNodeRef.current = treeRootRef.current;
         return;
       default:
