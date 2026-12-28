@@ -87,6 +87,7 @@ import ViewToggle from "./components/ViewToggle";
 import VisibilityButton from "./components/VisibilityButton";
 import { createBoardCollisionDetection } from "./dnd/collision";
 import { selectResolvedBoard } from "./resolveBoard";
+import { useArchiveHoveredCard } from "./useArchiveHoveredCard";
 import { useCardQuickActions } from "./useCardQuickActions";
 
 interface UpdateBoardInput {
@@ -445,6 +446,10 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
   > | null>(null);
   const [dragListOrder, setDragListOrder] = useState<BoardList[] | null>(null);
   const lastOverIdRef = useRef<UniqueIdentifier | null>(null);
+
+  useArchiveHoveredCard({
+    enabled: canEditCard && !isTemplate && !isOpen && activeId === null,
+  });
 
   useEffect(() => {
     if (activeId == null) return;
