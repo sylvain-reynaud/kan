@@ -4,6 +4,42 @@ import { describe, expect, it, vi } from "vitest";
 import type { KanClient } from "../client.js";
 import { registerCardTools } from "./card.js";
 
+describe("create_card", () => {
+  it.each([
+    { position: undefined, expected: "start" },
+    { position: "start", expected: "start" },
+    { position: "end", expected: "end" },
+  ])(
+    "sends position $expected when given $position",
+    async ({ position, expected }) => {
+      const tools = new Map<string, (...args: unknown[]) => unknown>();
+      const server = {
+        registerTool: (name: string, ...args: unknown[]) => {
+          tools.set(name, args.at(-1) as (...args: unknown[]) => unknown);
+        },
+      } as unknown as McpServer;
+      const request = vi
+        .fn()
+        .mockResolvedValueOnce({ publicId: "card-999999" });
+      const client: KanClient = { request };
+
+      registerCardTools(server, client);
+
+      await tools.get("create_card")?.({
+        listPublicId: "list-654321",
+        title: "Fix login bug",
+        position,
+      });
+
+      expect(request).toHaveBeenCalledWith(
+        "POST",
+        "/cards",
+        expect.objectContaining({ position: expected }),
+      );
+    },
+  );
+});
+
 describe("duplicate_card", () => {
   it("sends the backend's expected `listPublicId` field when a target list is given", async () => {
     const tools = new Map<string, (...args: unknown[]) => unknown>();

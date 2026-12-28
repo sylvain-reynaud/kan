@@ -35,7 +35,11 @@ const CreateCardWithDefaultsSchema = CreateCardSchema.extend({
   description: CreateCardSchema.shape.description.default(""),
   labelPublicIds: CreateCardSchema.shape.labelPublicIds.default([]),
   memberPublicIds: CreateCardSchema.shape.memberPublicIds.default([]),
-  position: CreateCardSchema.shape.position.default("end"),
+  position: CreateCardSchema.shape.position
+    .default("start")
+    .describe(
+      "Add the card at the start or end of the list. Defaults to start.",
+    ),
 });
 const UpdateCardWithIdSchema = UpdateCardSchema.extend(CardIdSchema.shape);
 const DuplicateCardWithIdSchema = DuplicateCardSchema.extend(
