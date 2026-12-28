@@ -16,6 +16,21 @@ describe("getProjectColour", () => {
     expect(getProjectColour([work, priority])).toBe("#0284c7");
   });
 
+  it("prefers a specific project over the catch-all one", () => {
+    expect(getProjectColour([other, work])).toBe("#0284c7");
+    expect(getProjectColour([work, other])).toBe("#0284c7");
+  });
+
+  it("picks the same project whatever the order of the labels", () => {
+    const kan = { name: "Projet : Kan", colourCode: "#db2777" };
+    expect(getProjectColour([work, kan])).toBe("#db2777");
+    expect(getProjectColour([kan, work])).toBe("#db2777");
+  });
+
+  it("matches the label dot when a project label has no colour", () => {
+    expect(getProjectColour([{ ...work, colourCode: null }])).toBe("#3730a3");
+  });
+
   it("ignores ordinary labels", () => {
     expect(getProjectColour([priority])).toBeNull();
     expect(getProjectColour([])).toBeNull();

@@ -47,6 +47,8 @@
   );
   --color-light-800: hsl(0deg 0% 25%);
   --color-dark-800: var(--color-dark-950);
+  --color-red-600: oklch(44.4% 0.177 26.899);
+  --color-red-400: oklch(80.8% 0.114 19.571);
   background-color: color-mix(in oklab, var(--project-colour) 30%, white);
 
   &:hover,

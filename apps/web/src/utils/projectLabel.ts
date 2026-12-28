@@ -1,4 +1,4 @@
-import { resolveLabelColour } from "./labelColours";
+import { FALLBACK_DOT_COLOUR } from "./labelColours";
 
 interface Label {
   name: string;
@@ -14,18 +14,22 @@ export const isProjectLabel = ({ name }: Label): boolean =>
 export const getLabelDisplayName = ({ name }: Label): string =>
   name.replace(PROJECT_PREFIX, "") || name;
 
+const isCatchAll = (label: Label): boolean =>
+  isProjectLabel(label) &&
+  DEFAULT_PROJECT_NAMES.includes(
+    getLabelDisplayName(label).trim().toLowerCase(),
+  );
+
 export const getProjectColour = (labels: Label[]): string | null => {
-  const label = labels.find(isProjectLabel);
-  return label ? resolveLabelColour(label.colourCode).code : null;
+  const [label] = labels
+    .filter(isProjectLabel)
+    .sort(
+      (a, b) =>
+        Number(isCatchAll(a)) - Number(isCatchAll(b)) ||
+        a.name.localeCompare(b.name),
+    );
+  return label ? (label.colourCode ?? FALLBACK_DOT_COLOUR) : null;
 };
 
 export const getDefaultProjectColour = (boardLabels: Label[]): string | null =>
-  getProjectColour(
-    boardLabels.filter(
-      (label) =>
-        isProjectLabel(label) &&
-        DEFAULT_PROJECT_NAMES.includes(
-          getLabelDisplayName(label).trim().toLowerCase(),
-        ),
-    ),
-  );
+  getProjectColour(boardLabels.filter(isCatchAll));

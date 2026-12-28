@@ -1,6 +1,8 @@
+import { FALLBACK_DOT_COLOUR } from "~/utils/labelColours";
+
 const LabelIcon = ({ colourCode }: { colourCode: string | null }) => (
   <svg
-    fill={colourCode ?? "#3730a3"}
+    fill={colourCode ?? FALLBACK_DOT_COLOUR}
     className="h-2 w-2"
     viewBox="0 0 6 6"
     aria-hidden="true"
