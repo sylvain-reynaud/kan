@@ -27,6 +27,15 @@ const actionsByKey = new Map(
   ]),
 );
 
+// How long Radix keeps adding letters to the same menu search.
+const TYPEAHEAD_MS = 1000;
+
+export const isTypeaheadKey = ({ key, ctrlKey, metaKey, altKey }: KeyPress) =>
+  key.length === 1 && !ctrlKey && !metaKey && !altKey;
+
+export const isTypingAhead = (lastTypedAt: number | null, now: number) =>
+  lastTypedAt !== null && now - lastTypedAt < TYPEAHEAD_MS;
+
 export function getCardMenuAction({
   key,
   ctrlKey,

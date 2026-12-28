@@ -40,7 +40,12 @@ import { usePopup } from "~/providers/popup";
 import { isPlaceholderPublicId } from "~/utils/helpers";
 import { getCardMemberOptions } from "~/views/card/components/memberOptions";
 import { findCardInList } from "../boardUpdates";
-import { CARD_MENU_SHORTCUTS, getCardMenuAction } from "../card-menu-shortcuts";
+import {
+  CARD_MENU_SHORTCUTS,
+  getCardMenuAction,
+  isTypeaheadKey,
+  isTypingAhead,
+} from "../card-menu-shortcuts";
 
 export const OpenCardMenuContext = createContext<string | null>(null);
 
@@ -170,6 +175,7 @@ export function CardContextMenu({
   const [cardPublicId, setCardPublicId] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const opensModal = useRef(false);
+  const lastTypedAt = useRef<number | null>(null);
 
   // One menu serves every card, so note which one was pressed. Anywhere else
   // keeps the browser's own menu.
@@ -183,6 +189,7 @@ export function CardContextMenu({
       return;
     }
     opensModal.current = false;
+    lastTypedAt.current = null;
     setCardPublicId(id);
   };
 
@@ -259,7 +266,16 @@ export function CardContextMenu({
                 (e.target as HTMLElement).closest(
                   "[data-radix-menu-content]",
                 ) !== e.currentTarget;
-              const action = isInSubmenu ? null : getCardMenuAction(e);
+              if (isInSubmenu) return;
+              const action = getCardMenuAction(e);
+              // A letter that continues a search isn't a shortcut.
+              if (
+                isTypeaheadKey(e) &&
+                (!action || isTypingAhead(lastTypedAt.current, e.timeStamp))
+              ) {
+                lastTypedAt.current = e.timeStamp;
+                return;
+              }
               if (!action) return;
               // Radix would otherwise also search the items for this letter.
               e.preventDefault();
