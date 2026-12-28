@@ -65,6 +65,7 @@ import { getApiErrorStatus } from "~/utils/apiError";
 import { useBoardCache } from "~/utils/boardCache";
 import { updateCardFromInput } from "~/utils/cardMutations";
 import { formatToArray, isPlaceholderPublicId } from "~/utils/helpers";
+import { getDefaultProjectColour } from "~/utils/projectLabel";
 import { BoardLabelsModal } from "~/views/boards/components/BoardLabels";
 import { DeleteCardConfirmation } from "~/views/card/components/DeleteCardConfirmation";
 import { findCardInList } from "./boardUpdates";
@@ -405,6 +406,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
   }, [modalStates.NEW_LABEL_CREATED, isOpen]);
 
   const boardName = boardData?.name;
+  const defaultProjectColour = getDefaultProjectColour(boardData?.labels ?? []);
   useEffect(() => {
     if (isSuccess) {
       setValue("name", boardName || "");
@@ -1061,6 +1063,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                                 listPublicId={list.publicId}
                                 cards={cardsByList[list.publicId] ?? list.cards}
                                 cardPrefix={boardData.workspace.cardPrefix}
+                                defaultColour={defaultProjectColour}
                                 canEditCard={!!canEditCard}
                                 freezeHeight={dragCardsByList !== null}
                                 getCardHref={getCardHref}
@@ -1084,6 +1087,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                               <CardPreview
                                 card={activeCard}
                                 cardPrefix={boardData.workspace.cardPrefix}
+                                defaultColour={defaultProjectColour}
                               />
                             </div>
                           ) : null}

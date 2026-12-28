@@ -39,6 +39,31 @@
   font-size: 0.8rem;
 }
 
+@utility project-card {
+  --color-light-600: color-mix(
+    in oklab,
+    var(--project-colour) 55%,
+    transparent
+  );
+  --color-light-800: hsl(0deg 0% 25%);
+  --color-dark-800: var(--color-dark-950);
+  background-color: color-mix(in oklab, var(--project-colour) 30%, white);
+
+  &:hover,
+  .group\/card:hover & {
+    background-color: color-mix(in oklab, var(--project-colour) 22%, white);
+  }
+
+  &:where(.dark, .dark *) {
+    background-color: color-mix(in oklab, var(--project-colour) 45%, black);
+
+    &:hover,
+    .group\/card:hover & {
+      background-color: color-mix(in oklab, var(--project-colour) 53%, black);
+    }
+  }
+}
+
 /* Keep Tailwind v3 defaults for borders, placeholders and button cursors */
 @layer base {
   html {
