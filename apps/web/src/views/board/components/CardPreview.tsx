@@ -4,9 +4,14 @@ import Card from "./Card";
 interface CardPreviewProps {
   card: BoardCard;
   cardPrefix: string;
+  defaultColour: string | null;
 }
 
-export default function CardPreview({ card, cardPrefix }: CardPreviewProps) {
+export default function CardPreview({
+  card,
+  cardPrefix,
+  defaultColour,
+}: CardPreviewProps) {
   return (
     <Card
       hasActions
@@ -23,6 +28,7 @@ export default function CardPreview({ card, cardPrefix }: CardPreviewProps) {
       attachments={card.attachments}
       dueDate={card.dueDate ?? null}
       claudeStartedAt={card.claudeStartedAt}
+      defaultColour={defaultColour}
     />
   );
 }

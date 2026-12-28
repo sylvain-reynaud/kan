@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { format, isBefore, isSameYear, startOfDay } from "date-fns";
 import { HiOutlinePaperClip } from "react-icons/hi";
 import {
@@ -15,6 +15,7 @@ import ClaudeBadge from "~/components/ClaudeBadge";
 import LabelIcon from "~/components/LabelIcon";
 import { useLocalisation } from "~/hooks/useLocalisation";
 import { getAvatarUrl } from "~/utils/helpers";
+import { getLabelDisplayName, getProjectColour } from "~/utils/projectLabel";
 
 const Card = ({
   title,
@@ -29,6 +30,7 @@ const Card = ({
   dueDate: dueDateIso,
   claudeStartedAt,
   hasActions = false,
+  defaultColour = null,
 }: {
   title: string;
   ticketNumber?: string | null;
@@ -63,6 +65,7 @@ const Card = ({
   dueDate?: string | null;
   claudeStartedAt?: string | null;
   hasActions?: boolean;
+  defaultColour?: string | null;
 }) => {
   const { dateLocale } = useLocalisation();
   const dueDate = dueDateIso ? new Date(dueDateIso) : null;
@@ -92,9 +95,22 @@ const Card = ({
         )
       : 0;
   const hasDueDate = !!dueDate;
+  const projectColour = getProjectColour(labels) ?? defaultColour;
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg bg-light-50 px-3 py-2 text-sm text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-black/5 transition-colors group-hover/card:bg-white hover:bg-white dark:bg-dark-200 dark:text-dark-1000 dark:shadow-none dark:ring-white/5 dark:group-hover/card:bg-dark-300 dark:hover:bg-dark-300">
+    <div
+      style={
+        projectColour
+          ? ({ "--project-colour": projectColour } as CSSProperties)
+          : undefined
+      }
+      className={twMerge(
+        "flex flex-col overflow-hidden rounded-lg px-3 py-2 text-sm text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-black/5 transition-colors dark:text-dark-1000 dark:shadow-none dark:ring-white/5",
+        projectColour
+          ? "project-card"
+          : "bg-light-50 group-hover/card:bg-white hover:bg-white dark:bg-dark-200 dark:group-hover/card:bg-dark-300 dark:hover:bg-dark-300",
+      )}
+    >
       {ticketNumber && (
         <span className="mb-1 text-xs text-light-800 dark:text-dark-800">
           {ticketNumber}
@@ -122,7 +138,7 @@ const Card = ({
             {labels.map((label, index) => (
               <Badge
                 key={index}
-                value={label.name}
+                value={getLabelDisplayName(label)}
                 iconLeft={<LabelIcon colourCode={label.colourCode} />}
               />
             ))}

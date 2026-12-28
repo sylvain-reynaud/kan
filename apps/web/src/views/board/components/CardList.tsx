@@ -15,6 +15,7 @@ interface CardListProps {
   listPublicId: string;
   cards: BoardCard[];
   cardPrefix: string;
+  defaultColour: string | null;
   canEditCard: boolean;
   freezeHeight: boolean;
   getCardHref: (cardPublicId: string) => string;
@@ -24,6 +25,7 @@ export default function CardList({
   listPublicId,
   cards,
   cardPrefix,
+  defaultColour,
   canEditCard,
   freezeHeight,
   getCardHref,
@@ -86,6 +88,7 @@ export default function CardList({
               card={card}
               listPublicId={listPublicId}
               cardPrefix={cardPrefix}
+              defaultColour={defaultColour}
               cardHref={getCardHref(card.publicId)}
               canEditCard={canEditCard}
             />

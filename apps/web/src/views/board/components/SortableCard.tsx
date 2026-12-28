@@ -12,6 +12,7 @@ interface SortableCardProps {
   card: BoardCard;
   listPublicId: string;
   cardPrefix: string;
+  defaultColour: string | null;
   cardHref: string;
   canEditCard: boolean;
 }
@@ -20,6 +21,7 @@ export default function SortableCard({
   card,
   listPublicId,
   cardPrefix,
+  defaultColour,
   cardHref,
   canEditCard,
 }: SortableCardProps) {
@@ -69,7 +71,11 @@ export default function SortableCard({
         {...attributes}
         {...listeners}
       >
-        <CardPreview card={card} cardPrefix={cardPrefix} />
+        <CardPreview
+          card={card}
+          cardPrefix={cardPrefix}
+          defaultColour={defaultColour}
+        />
       </Link>
       {!isPlaceholder && (
         <CardActionsButton cardPublicId={card.publicId} cardRef={linkRef} />

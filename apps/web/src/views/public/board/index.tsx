@@ -18,6 +18,7 @@ import { useDragToScroll } from "~/hooks/useDragToScroll";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { formatToArray } from "~/utils/helpers";
+import { getDefaultProjectColour } from "~/utils/projectLabel";
 import Card from "~/views/board/components/Card";
 import Filters from "~/views/board/components/Filters";
 import { CardModal } from "./CardModal";
@@ -77,6 +78,7 @@ export default function PublicBoardView() {
     () => new Map(data?.labels.map((label) => [label.publicId, label])),
     [data?.labels],
   );
+  const defaultProjectColour = getDefaultProjectColour(data?.labels ?? []);
 
   const handleCopyBoardLink = async () => {
     try {
@@ -230,6 +232,7 @@ export default function PublicBoardView() {
                               attachments={card.attachments}
                               dueDate={card.dueDate ?? null}
                               claudeStartedAt={card.claudeStartedAt}
+                              defaultColour={defaultProjectColour}
                             />
                           </Link>
                         );
