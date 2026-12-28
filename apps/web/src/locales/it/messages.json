@@ -3243,6 +3243,22 @@
     ],
     "translation": "Scegli piano"
   },
+  "6SDMxc": {
+    "message": "Claude is working",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/components/ClaudeBadge.tsx",
+        17
+      ],
+      [
+        "src/components/ClaudeBadge.tsx",
+        28
+      ]
+    ],
+    "translation": "Claude sta lavorando"
+  },
   "VHS0aJ": {
     "message": "Clear all custom permissions?",
     "placeholders": {},
@@ -10227,6 +10243,18 @@
       ]
     ],
     "translation": "Rimuovi"
+  },
+  "rKKejd": {
+    "message": "Remove Claude badge",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/board/components/CardContextMenu.tsx",
+        463
+      ]
+    ],
+    "translation": "Rimuovi il badge di Claude"
   },
   "WliI9l": {
     "message": "Remove due date",

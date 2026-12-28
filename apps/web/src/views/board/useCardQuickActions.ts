@@ -6,6 +6,7 @@ import {
   addCardLabel,
   addCardMember,
   duplicateCard,
+  finishClaudeWork,
   removeCardLabel,
   removeCardMember,
 } from "@kan/api-client/hooks";
@@ -108,6 +109,16 @@ export function useCardQuickActions(queryParams: BoardQueryParams) {
     ),
   });
 
+  const clearClaudeWork = useMutation({
+    mutationFn: ({ cardPublicId }: CardInput) => finishClaudeWork(cardPublicId),
+    ...options<CardInput>((board, { cardPublicId }) =>
+      updateCardOnBoard(board, cardPublicId, (card) => ({
+        ...card,
+        claudeStartedAt: null,
+      })),
+    ),
+  });
+
   const moveToList = useMutation({
     mutationFn: ({
       cardPublicId,
@@ -144,5 +155,12 @@ export function useCardQuickActions(queryParams: BoardQueryParams) {
       }),
   });
 
-  return { setLabel, setMember, setDueDate, moveToList, duplicate };
+  return {
+    setLabel,
+    setMember,
+    setDueDate,
+    clearClaudeWork,
+    moveToList,
+    duplicate,
+  };
 }
