@@ -87,6 +87,7 @@ import ViewToggle from "./components/ViewToggle";
 import VisibilityButton from "./components/VisibilityButton";
 import { createBoardCollisionDetection } from "./dnd/collision";
 import { selectResolvedBoard } from "./resolveBoard";
+import { useArchiveHoveredCard } from "./useArchiveHoveredCard";
 import { useCardQuickActions } from "./useCardQuickActions";
 
 interface UpdateBoardInput {
@@ -165,6 +166,8 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
 
   const { tooltipContent: createListShortcutTooltipContent } =
     useKeyboardShortcut(createListShortcut);
+
+  useArchiveHoveredCard({ enabled: canEditCard && !isTemplate && !isOpen });
 
   const updateBoard = useUpdateBoard();
 

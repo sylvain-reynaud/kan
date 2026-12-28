@@ -232,3 +232,83 @@ test(
     await expect(card(page, "Quick card")).toHaveCount(0);
   },
 );
+
+test(
+  "A archives only the hovered card, on the board and on the calendar",
+  { tag: "@self-hosted" },
+  async ({ page }) => {
+    const board = await createBoardWithCard(page);
+    await setDueToday(page, board);
+    await board.createCard("Other card", "To do");
+    let archiveRequests = 0;
+    page.on("request", (request) => {
+      if (/\/cards\/[^/]+\/archive$/.test(new URL(request.url()).pathname))
+        archiveRequests++;
+    });
+
+    await page.getByRole("textbox", { name: "Board name" }).hover();
+    await page.keyboard.press("a");
+
+    await card(page, "Other card").hover();
+    await page.keyboard.press("Control+a");
+    await page.mouse.down();
+    await page.keyboard.press("a");
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    await expect(card(page, "Other card")).toBeVisible();
+    expect(archiveRequests).toBe(0);
+
+    await card(page, "Other card").hover();
+    const archived = waitForApi(page, "POST", /^\/cards\/[^/]+\/archive$/);
+    await page.keyboard.press("a");
+    await archived;
+    await expect(card(page, "Other card")).toHaveCount(0);
+    await expect(card(page, "Quick card")).toBeVisible();
+    expect(archiveRequests).toBe(1);
+
+    await new CalendarPage(page).open();
+    await card(page, "Quick card").filter({ visible: true }).hover();
+    const archivedFromCalendar = waitForApi(
+      page,
+      "POST",
+      /^\/cards\/[^/]+\/archive$/,
+    );
+    await page.keyboard.press("a");
+    await archivedFromCalendar;
+    await expect(card(page, "Quick card")).toHaveCount(0);
+  },
+);
+
+test(
+  "A does nothing to a hovered card for people who can only view the board",
+  { tag: "@self-hosted" },
+  async ({ page }) => {
+    await createBoardWithCard(page);
+    let archiveRequests = 0;
+    page.on("request", (request) => {
+      if (/\/cards\/[^/]+\/archive$/.test(new URL(request.url()).pathname))
+        archiveRequests++;
+    });
+
+    await page.route("**/permissions/me", async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { permissions: string[] };
+      await route.fulfill({
+        response,
+        json: {
+          ...body,
+          permissions: body.permissions.filter((name) =>
+            name.endsWith(":view"),
+          ),
+        },
+      });
+    });
+    await page.reload();
+
+    await card(page, "Quick card").hover();
+    await page.keyboard.press("a");
+    await page.waitForTimeout(500);
+    await expect(card(page, "Quick card")).toBeVisible();
+    expect(archiveRequests).toBe(0);
+  },
+);
