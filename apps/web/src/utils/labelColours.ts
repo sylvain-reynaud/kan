@@ -1,6 +1,8 @@
 import type { Colour } from "@kan/shared/constants";
 import { colours } from "@kan/shared/constants";
 
+export const FALLBACK_DOT_COLOUR = "#3730a3";
+
 export const resolveLabelColour = (
   colourCode: string | null | undefined,
 ): Colour => {
