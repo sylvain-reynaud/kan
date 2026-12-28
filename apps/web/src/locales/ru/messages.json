@@ -3243,6 +3243,22 @@
     ],
     "translation": "Выберите тариф"
   },
+  "6SDMxc": {
+    "message": "Claude is working",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/components/ClaudeBadge.tsx",
+        17
+      ],
+      [
+        "src/components/ClaudeBadge.tsx",
+        28
+      ]
+    ],
+    "translation": "Claude работает"
+  },
   "VHS0aJ": {
     "message": "Clear all custom permissions?",
     "placeholders": {},
@@ -10227,6 +10243,18 @@
       ]
     ],
     "translation": "Удалить"
+  },
+  "rKKejd": {
+    "message": "Remove Claude badge",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/board/components/CardContextMenu.tsx",
+        463
+      ]
+    ],
+    "translation": "Убрать значок Claude"
   },
   "WliI9l": {
     "message": "Remove due date",

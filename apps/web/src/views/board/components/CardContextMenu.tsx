@@ -19,6 +19,7 @@ import {
   HiOutlineTrash,
   HiOutlineUserGroup,
 } from "react-icons/hi2";
+import { SiClaude } from "react-icons/si";
 import { twMerge } from "tailwind-merge";
 
 import type { CardInList } from "../boardUpdates";
@@ -451,6 +452,17 @@ export function CardContextMenu({
                       ))}
                   </ContextMenu.RadioGroup>
                 </Submenu>
+                {card.claudeStartedAt && (
+                  <ContextMenu.Item
+                    className={itemClass}
+                    onSelect={() =>
+                      actions.clearClaudeWork.mutate({ cardPublicId })
+                    }
+                  >
+                    <SiClaude className={iconClass} />
+                    {t`Remove Claude badge`}
+                  </ContextMenu.Item>
+                )}
                 {separator}
               </>
             )}

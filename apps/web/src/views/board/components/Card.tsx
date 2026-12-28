@@ -11,6 +11,7 @@ import { twMerge } from "tailwind-merge";
 import Avatar from "~/components/Avatar";
 import Badge from "~/components/Badge";
 import CircularProgress from "~/components/CircularProgress";
+import ClaudeBadge from "~/components/ClaudeBadge";
 import LabelIcon from "~/components/LabelIcon";
 import { useLocalisation } from "~/hooks/useLocalisation";
 import { getAvatarUrl } from "~/utils/helpers";
@@ -27,6 +28,7 @@ const Card = ({
   comments,
   attachments,
   dueDate: dueDateIso,
+  claudeStartedAt,
   hasActions = false,
   defaultColour = null,
 }: {
@@ -61,6 +63,7 @@ const Card = ({
   comments: { publicId: string }[];
   attachments: { publicId: string }[];
   dueDate?: string | null;
+  claudeStartedAt?: string | null;
   hasActions?: boolean;
   defaultColour?: string | null;
 }) => {
@@ -121,7 +124,8 @@ const Card = ({
       >
         {title}
       </span>
-      {labels.length ||
+      {claudeStartedAt ||
+      labels.length ||
       members.length ||
       cardSummary.checklistItemCount > 0 ||
       cardSummary.hasDescription ||
@@ -130,6 +134,7 @@ const Card = ({
       cardSummary.attachmentCount > 0 ? (
         <div className="mt-2 flex flex-col justify-end">
           <div className="space-x-0.5">
+            {claudeStartedAt && <ClaudeBadge />}
             {labels.map((label, index) => (
               <Badge
                 key={index}

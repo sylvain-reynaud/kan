@@ -15,6 +15,7 @@ import * as permissions from "@kan/server/utils/permissions";
 import * as webhook from "@kan/server/utils/webhook";
 import * as sharedUtils from "@kan/shared/utils";
 
+import * as realtime from "../../../common/realtime.js";
 import { CardService } from "../card.service.js";
 
 const cardMeta = (visibility: "public" | "private" = "private") => ({
@@ -555,6 +556,65 @@ describe("CardService.update", () => {
       memberId: 12,
     });
   });
+});
+
+describe("CardService Claude work", () => {
+  const input = { cardPublicId: "card_1234567", userId: "user_1" };
+
+  beforeEach(() => {
+    vi.spyOn(realtime, "publishBoardChange").mockReturnValue(undefined);
+  });
+
+  it.each(["startClaudeWork", "finishClaudeWork"] as const)(
+    "%s publishes the change with no activity or webhook",
+    async (method) => {
+      vi.spyOn(cardRepo, method).mockResolvedValue(true);
+
+      await expect(service[method](input)).resolves.toEqual({ success: true });
+
+      expect(permissions.assertCanEdit).toHaveBeenCalledWith(
+        expect.anything(),
+        "user_1",
+        1,
+        "card:edit",
+        "user_1",
+      );
+      expect(realtime.publishBoardChange).toHaveBeenCalledExactlyOnceWith(
+        2,
+        "card_1234567",
+      );
+      expect(cardActivityRepo.create).not.toHaveBeenCalled();
+      expect(webhook.sendWebhooksForWorkspace).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["startClaudeWork", "finishClaudeWork"] as const)(
+    "%s succeeds without publishing when nothing changes",
+    async (method) => {
+      vi.spyOn(cardRepo, method).mockResolvedValue(false);
+
+      await expect(service[method](input)).resolves.toEqual({ success: true });
+
+      expect(realtime.publishBoardChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["startClaudeWork", "finishClaudeWork"] as const)(
+    "%s is forbidden without edit rights",
+    async (method) => {
+      vi.mocked(permissions.assertCanEdit).mockRejectedValue(
+        new ForbiddenException(),
+      );
+      const write = vi.spyOn(cardRepo, method);
+
+      await expect(service[method](input)).rejects.toMatchObject({
+        status: 403,
+      });
+
+      expect(write).not.toHaveBeenCalled();
+      expect(realtime.publishBoardChange).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("CardService label add and remove", () => {

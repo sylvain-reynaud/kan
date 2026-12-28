@@ -99,6 +99,11 @@ export const BoardDetailQuerySchema = z.object({
 
 export class BoardDetailQueryDto extends createZodDto(BoardDetailQuerySchema) {}
 
+const claudeStartedAtSchema = z.iso
+  .datetime()
+  .nullable()
+  .describe("When Claude started working on the card, or null if it isn't.");
+
 const boardDetailCardSchema = z.object({
   publicId: z.string(),
   title: z.string(),
@@ -106,6 +111,7 @@ const boardDetailCardSchema = z.object({
   index: z.number(),
   cardNumber: z.number().nullable(),
   dueDate: z.iso.datetime().nullable(),
+  claudeStartedAt: claudeStartedAtSchema,
   labelPublicIds: z
     .array(z.string())
     .describe("The card's labels, found in the board's labels."),
@@ -243,6 +249,7 @@ export const BoardBySlugSchema = z.object({
           description: z.string().nullable(),
           index: z.number(),
           dueDate: z.iso.datetime().nullable(),
+          claudeStartedAt: claudeStartedAtSchema,
           labelPublicIds: z
             .array(z.string())
             .describe("The card's labels, found in the board's labels."),

@@ -268,6 +268,11 @@ const WRITES: Record<
       await card.archive(byCard());
       return () => card.unarchive(byCard());
     },
+    startClaudeWork: () => () => card.startClaudeWork(byCard()),
+    finishClaudeWork: async () => {
+      await card.startClaudeWork(byCard());
+      return () => card.finishClaudeWork(byCard());
+    },
     duplicate: () => () =>
       card.duplicate({
         listPublicId,
@@ -411,6 +416,70 @@ it("publishes nothing when the change fails", async () => {
   await expect(newAttachment()).rejects.toThrow();
 
   expect(events).toEqual([]);
+});
+
+describe("Claude's work on a card", () => {
+  const stored = async () => {
+    const [row] = await db
+      .select({
+        claudeStartedAt: cards.claudeStartedAt,
+        updatedAt: cards.updatedAt,
+      })
+      .from(cards)
+      .where(eq(cards.publicId, cardPublicId));
+    return must(row);
+  };
+
+  it("starts without touching updatedAt and shows on the card and board", async () => {
+    await card.startClaudeWork(byCard());
+
+    const { claudeStartedAt, updatedAt } = await stored();
+    const startedAt = must(claudeStartedAt).toISOString();
+    expect(updatedAt).toBeNull();
+    expect((await card.byId(byCard())).claudeStartedAt).toBe(startedAt);
+    const detail = await board.byId({
+      boardPublicId,
+      cardView: "summary",
+      userId,
+    });
+    expect(detail.lists[0]?.cards[0]?.claudeStartedAt).toBe(startedAt);
+  });
+
+  it("keeps the original time when started twice", async () => {
+    const original = new Date("2026-01-01T00:00:00.000Z");
+    await db
+      .update(cards)
+      .set({ claudeStartedAt: original })
+      .where(eq(cards.publicId, cardPublicId));
+
+    await card.startClaudeWork(byCard());
+
+    expect((await stored()).claudeStartedAt).toEqual(original);
+    expect(events).toEqual([]);
+  });
+
+  it("clears the time when finished, and finishing again changes nothing", async () => {
+    await card.startClaudeWork(byCard());
+    await card.finishClaudeWork(byCard());
+    await card.finishClaudeWork(byCard());
+
+    expect((await stored()).claudeStartedAt).toBeNull();
+    expect(events).toEqual([{ cardPublicId }, { cardPublicId }]);
+  });
+
+  it("isn't copied to a duplicate", async () => {
+    await card.startClaudeWork(byCard());
+
+    const copy = await card.duplicate({
+      listPublicId,
+      copyLabels: true,
+      copyMembers: true,
+      copyChecklists: true,
+      ...byCard(),
+    });
+
+    expect(copy.claudeStartedAt).toBeNull();
+  });
 });
 
 it("tells both boards when a card moves between them", async () => {

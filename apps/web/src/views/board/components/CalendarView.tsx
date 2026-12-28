@@ -35,6 +35,7 @@ import {
 import { twMerge } from "tailwind-merge";
 
 import Button from "~/components/Button";
+import { ClaudeWorkingIcon } from "~/components/ClaudeBadge";
 import LabelIcon from "~/components/LabelIcon";
 import { useLocalisation } from "~/hooks/useLocalisation";
 import { track } from "~/utils/analytics";
@@ -47,6 +48,7 @@ interface CalendarCard {
   title: string;
   cardNumber: number | null;
   dueDate: string | null;
+  claudeStartedAt: string | null;
   labels: { name: string; colourCode: string | null }[];
 }
 
@@ -98,6 +100,7 @@ function DraggableCalendarCard({
             <LabelIcon colourCode={card.labels[0].colourCode} />
           )}
         </span>
+        {card.claudeStartedAt && <ClaudeWorkingIcon />}
         <span className="flex-auto truncate text-light-1000 dark:text-dark-1000">
           {card.title}
         </span>
@@ -427,6 +430,7 @@ const CalendarView = ({
                         />
                       )}
                     </span>
+                    {activeCard.claudeStartedAt && <ClaudeWorkingIcon />}
                     <span className="flex-auto truncate text-light-1000 dark:text-dark-1000">
                       {activeCard.title}
                     </span>
@@ -531,6 +535,7 @@ const CalendarView = ({
                             <LabelIcon colourCode={card.labels[0].colourCode} />
                           )}
                         </span>
+                        {card.claudeStartedAt && <ClaudeWorkingIcon />}
                         <span className="flex-auto truncate text-sm text-light-1000 dark:text-dark-1000">
                           {card.title}
                         </span>

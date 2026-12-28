@@ -22,10 +22,11 @@ const board = {
   deletedAt: null,
 };
 
-const card = (dueDate: Date | null) => ({
+const card = (dueDate: Date | null, claudeStartedAt: Date | null = null) => ({
   publicId: "card_1",
   title: "Card",
   dueDate,
+  claudeStartedAt,
   memberPublicIds: ["m2"],
   summary: undefined,
 });
@@ -147,9 +148,9 @@ describe("BoardService.bySlug", () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 
-  it("returns ISO due dates", async () => {
+  it("returns ISO due dates and Claude start times", async () => {
     vi.spyOn(boardRepo, "getBySlug").mockResolvedValue({
-      lists: [{ cards: [card(null)] }],
+      lists: [{ cards: [card(null, new Date("2026-02-02T00:00:00.000Z"))] }],
     } as never);
 
     const result = await service.bySlug({
@@ -158,6 +159,9 @@ describe("BoardService.bySlug", () => {
     });
 
     expect(result.lists[0]?.cards[0]?.dueDate).toBeNull();
+    expect(result.lists[0]?.cards[0]?.claudeStartedAt).toBe(
+      "2026-02-02T00:00:00.000Z",
+    );
   });
 });
 

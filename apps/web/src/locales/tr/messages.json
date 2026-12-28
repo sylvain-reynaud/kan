@@ -3370,6 +3370,22 @@
     ],
     "translation": "Plan seç"
   },
+  "6SDMxc": {
+    "message": "Claude is working",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/components/ClaudeBadge.tsx",
+        17
+      ],
+      [
+        "src/components/ClaudeBadge.tsx",
+        28
+      ]
+    ],
+    "translation": "Claude çalışıyor"
+  },
   "VHS0aJ": {
     "message": "Clear all custom permissions?",
     "placeholders": {},
@@ -10432,6 +10448,18 @@
       ]
     ],
     "translation": "Kaldır"
+  },
+  "rKKejd": {
+    "message": "Remove Claude badge",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/board/components/CardContextMenu.tsx",
+        463
+      ]
+    ],
+    "translation": "Claude rozetini kaldır"
   },
   "WliI9l": {
     "message": "Remove due date",

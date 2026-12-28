@@ -27,6 +27,7 @@ export default function CardPreview({
       comments={card.comments}
       attachments={card.attachments}
       dueDate={card.dueDate ?? null}
+      claudeStartedAt={card.claudeStartedAt}
       defaultColour={defaultColour}
     />
   );

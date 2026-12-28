@@ -1250,6 +1250,28 @@ export class CardService {
     return this.byId(input);
   }
 
+  async startClaudeWork(input: { cardPublicId: string; userId: string }) {
+    const card = await this.getEditableCard(input);
+
+    const started = await cardRepo.startClaudeWork(db, {
+      cardId: card.id,
+      startedAt: new Date(),
+    });
+
+    if (started) publishBoardChange(card.boardId, input.cardPublicId);
+
+    return { success: true };
+  }
+
+  async finishClaudeWork(input: { cardPublicId: string; userId: string }) {
+    const card = await this.getEditableCard(input);
+
+    if (await cardRepo.finishClaudeWork(db, card.id))
+      publishBoardChange(card.boardId, input.cardPublicId);
+
+    return { success: true };
+  }
+
   private async getEditableCard(input: {
     cardPublicId: string;
     userId: string;

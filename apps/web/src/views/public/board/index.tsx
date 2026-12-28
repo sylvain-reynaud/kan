@@ -231,6 +231,7 @@ export default function PublicBoardView() {
                               comments={card.comments}
                               attachments={card.attachments}
                               dueDate={card.dueDate ?? null}
+                              claudeStartedAt={card.claudeStartedAt}
                               defaultColour={defaultProjectColour}
                             />
                           </Link>

@@ -213,6 +213,38 @@ export class CardTools {
   }
 
   @Tool({
+    name: "start_claude_work",
+    description:
+      "Mark a card as being worked on by Claude. Call this as soon as you begin working on a card's task: the board shows a badge until you call finish_claude_work.",
+    parameters: CardIdSchema,
+  })
+  @McpResponse(SuccessResponseDto)
+  async startClaudeWork(
+    @Payload() args: z.infer<typeof CardIdSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: McpRequest,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.cardService.startClaudeWork({ ...args, userId: user.id });
+  }
+
+  @Tool({
+    name: "finish_claude_work",
+    description:
+      "Clear a card's 'Claude is working' badge. Always call this when you finish, stop or hand back the task you called start_claude_work for: the badge stays on the card until then.",
+    parameters: CardIdSchema,
+  })
+  @McpResponse(SuccessResponseDto)
+  async finishClaudeWork(
+    @Payload() args: z.infer<typeof CardIdSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: McpRequest,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.cardService.finishClaudeWork({ ...args, userId: user.id });
+  }
+
+  @Tool({
     name: "add_card_label",
     description:
       "Add a label to a card. Does nothing if the card already has it.",

@@ -192,6 +192,9 @@ export const CardDetailSchema = z.object({
   cardNumber: z.number().nullable(),
   index: z.number(),
   dueDate: isoDate.nullable(),
+  claudeStartedAt: isoDate
+    .nullable()
+    .describe("When Claude started working on the card, or null if it isn't."),
   createdBy: z.string().nullable(),
   archivedAt: isoDate.nullable(),
   labels: z.array(labelSchema),

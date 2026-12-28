@@ -199,6 +199,46 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
   );
 
   server.registerTool(
+    "start_claude_work",
+    {
+      description:
+        "Mark a card as being worked on by Claude. Call this as soon as you begin working on a card's task: the board shows a badge until you call finish_claude_work",
+      inputSchema: z.object({
+        cardPublicId: z.string().describe("The card's public ID"),
+      }),
+    },
+    async ({ cardPublicId }) => {
+      const data = await client.request(
+        "PUT",
+        `/cards/${cardPublicId}/claude-work`,
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    "finish_claude_work",
+    {
+      description:
+        "Clear a card's 'Claude is working' badge. Always call this when you finish, stop or hand back the task you called start_claude_work for: the badge stays on the card until then",
+      inputSchema: z.object({
+        cardPublicId: z.string().describe("The card's public ID"),
+      }),
+    },
+    async ({ cardPublicId }) => {
+      const data = await client.request(
+        "DELETE",
+        `/cards/${cardPublicId}/claude-work`,
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
     "get_card_activities",
     {
       description: "Get the activity history of a card",
