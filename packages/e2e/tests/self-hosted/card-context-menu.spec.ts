@@ -157,3 +157,78 @@ test(
     ).toHaveCount(0);
   },
 );
+
+const card = (page: Page, title: string) =>
+  page.locator("[data-card-id]").filter({ hasText: title });
+
+test(
+  "the three dots on a card open its menu, where A archives it",
+  { tag: "@self-hosted" },
+  async ({ page }) => {
+    const board = await createBoardWithCard(page);
+    const boardUrl = page.url();
+
+    await board.openCardMenuFromDots("Quick card");
+    await expect(
+      page.getByRole("menuitem", { name: "Archive card" }),
+    ).toBeVisible();
+    expect(page.url()).toBe(boardUrl);
+
+    const archived = waitForApi(page, "POST", /^\/cards\/[^/]+\/archive$/);
+    await page.keyboard.press("a");
+    await archived;
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(card(page, "Quick card")).toHaveCount(0);
+    expect(page.url()).toBe(boardUrl);
+  },
+);
+
+test(
+  "A archives a card from its right-click menu, but not from a submenu",
+  { tag: "@self-hosted" },
+  async ({ page }) => {
+    const board = await createBoardWithCard(page);
+    let archiveRequests = 0;
+    page.on("request", (request) => {
+      if (/\/cards\/[^/]+\/archive$/.test(new URL(request.url()).pathname))
+        archiveRequests++;
+    });
+
+    await board.openCardMenu("Quick card");
+    await page.keyboard.press("v");
+    await expect(
+      page.getByRole("menuitemradio", { name: "To do" }),
+    ).toBeFocused();
+    await page.keyboard.press("a");
+    await expect(
+      page.getByRole("menuitemradio", { name: "To do" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(card(page, "Quick card")).toBeVisible();
+    expect(archiveRequests).toBe(0);
+
+    await board.openCardMenu("Quick card");
+    const archived = waitForApi(page, "POST", /^\/cards\/[^/]+\/archive$/);
+    await page.keyboard.press("a");
+    await archived;
+    await expect(card(page, "Quick card")).toHaveCount(0);
+    expect(archiveRequests).toBe(1);
+  },
+);
+
+test(
+  "Delete in a card's menu asks for confirmation",
+  { tag: "@self-hosted" },
+  async ({ page }) => {
+    const board = await createBoardWithCard(page);
+
+    await board.openCardMenuFromDots("Quick card");
+    await page.keyboard.press("Delete");
+    const confirm = page.getByRole("button", { name: "Delete", exact: true });
+    await expect(confirm).toBeVisible();
+    await expect(card(page, "Quick card")).toHaveCount(1);
+    await confirm.click();
+    await expect(card(page, "Quick card")).toHaveCount(0);
+  },
+);

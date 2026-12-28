@@ -173,6 +173,16 @@ export class BoardPage {
     await this.page.getByRole("menu").waitFor();
   }
 
+  async openCardMenuFromDots(cardTitle: string) {
+    const card = this.page
+      .locator("[data-card-id]")
+      .filter({ hasText: cardTitle })
+      .locator("..");
+    await card.hover();
+    await card.getByRole("button", { name: "Card actions" }).click();
+    await this.page.getByRole("menu").waitFor();
+  }
+
   // Text isn't translated until it's merged, so it's found by position.
   async openCardMoveMenu() {
     await this.page

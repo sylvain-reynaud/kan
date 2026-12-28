@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useRef } from "react";
 
 import type { CardDragData } from "../dnd/types";
 import type { BoardCard } from "../types";
+import CardActionsButton from "./CardActionsButton";
 import CardPreview from "./CardPreview";
 
 interface SortableCardProps {
@@ -21,12 +23,14 @@ export default function SortableCard({
   cardHref,
   canEditCard,
 }: SortableCardProps) {
+  const linkRef = useRef<HTMLAnchorElement | null>(null);
   const isPlaceholder = card.publicId.startsWith("PLACEHOLDER");
 
   const {
     attributes,
     listeners,
     setNodeRef,
+    setActivatorNodeRef,
     transform,
     transition,
     isDragging,
@@ -43,26 +47,33 @@ export default function SortableCard({
   };
 
   return (
-    <Link
-      data-board-draggable
-      data-card-id={card.publicId}
-      onClick={(e) => {
-        if (isPlaceholder) e.preventDefault();
-      }}
-      href={cardHref}
-      className={`mb-2 flex flex-col ${
-        isPlaceholder ? "pointer-events-none" : ""
-      } ${
-        canEditCard && !isPlaceholder && isDragging
-          ? "cursor-grabbing"
-          : "cursor-pointer"
-      }`}
-      ref={setNodeRef}
-      style={style}
-      {...attributes}
-      {...listeners}
-    >
-      <CardPreview card={card} cardPrefix={cardPrefix} />
-    </Link>
+    <div ref={setNodeRef} style={style} className="group/card relative mb-2">
+      <Link
+        data-board-draggable
+        data-card-id={card.publicId}
+        onClick={(e) => {
+          if (isPlaceholder) e.preventDefault();
+        }}
+        href={cardHref}
+        className={`flex flex-col ${
+          isPlaceholder ? "pointer-events-none" : ""
+        } ${
+          canEditCard && !isPlaceholder && isDragging
+            ? "cursor-grabbing"
+            : "cursor-pointer"
+        }`}
+        ref={(node) => {
+          linkRef.current = node;
+          setActivatorNodeRef(node);
+        }}
+        {...attributes}
+        {...listeners}
+      >
+        <CardPreview card={card} cardPrefix={cardPrefix} />
+      </Link>
+      {!isPlaceholder && (
+        <CardActionsButton cardPublicId={card.publicId} cardRef={linkRef} />
+      )}
+    </div>
   );
 }
