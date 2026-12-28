@@ -509,6 +509,7 @@ export const getWithListAndMembersByPublicId = async (
       title: true,
       description: true,
       dueDate: true,
+      claudeStartedAt: true,
       createdBy: true,
       cardNumber: true,
       listId: true,
@@ -738,6 +739,41 @@ export const archive = async (
 
     return !!result;
   });
+};
+
+export const startClaudeWork = async (
+  db: dbClient,
+  args: { cardId: number; startedAt: Date },
+) => {
+  const [result] = await db
+    .update(cards)
+    .set({ claudeStartedAt: args.startedAt })
+    .where(
+      and(
+        eq(cards.id, args.cardId),
+        isNull(cards.deletedAt),
+        isNull(cards.claudeStartedAt),
+      ),
+    )
+    .returning({ id: cards.id });
+
+  return !!result;
+};
+
+export const finishClaudeWork = async (db: dbClient, cardId: number) => {
+  const [result] = await db
+    .update(cards)
+    .set({ claudeStartedAt: null })
+    .where(
+      and(
+        eq(cards.id, cardId),
+        isNull(cards.deletedAt),
+        isNotNull(cards.claudeStartedAt),
+      ),
+    )
+    .returning({ id: cards.id });
+
+  return !!result;
 };
 
 // Goes back to its own list, or the board's first list if that was deleted.

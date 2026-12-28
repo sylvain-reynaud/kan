@@ -291,6 +291,12 @@ export type BoardDetailDtoOutputListsItemCardsItem = {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   dueDate: string | null;
+  /**
+     * When Claude started working on the card, or null if it isn't.
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  claudeStartedAt: string | null;
   /** The card's labels, found in the board's labels. */
   labelPublicIds: string[];
   /** The card's members, found in the board's members. */
@@ -480,6 +486,12 @@ export type BoardBySlugDtoOutputListsItemCardsItem = {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   dueDate: string | null;
+  /**
+     * When Claude started working on the card, or null if it isn't.
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  claudeStartedAt: string | null;
   /** The card's labels, found in the board's labels. */
   labelPublicIds: string[];
   attachments: BoardBySlugDtoOutputListsItemCardsItemAttachmentsItem[];
@@ -777,6 +789,12 @@ export interface CardDetailDtoOutput {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   dueDate: string | null;
+  /**
+     * When Claude started working on the card, or null if it isn't.
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  claudeStartedAt: string | null;
   /** @nullable */
   createdBy: string | null;
   /**
@@ -4718,6 +4736,194 @@ export const useUnarchiveCard = <TError = ApiError,
         TContext
       > => {
       return useMutation(getUnarchiveCardMutationOptions(options), queryClient);
+    }
+
+export type startClaudeWorkResponse204 = {
+  data: void
+  status: 204
+}
+
+export type startClaudeWorkResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type startClaudeWorkResponseSuccess = (startClaudeWorkResponse204) & {
+  headers: Headers;
+};
+export type startClaudeWorkResponseError = (startClaudeWorkResponseDefault) & {
+  headers: Headers;
+};
+
+export const getStartClaudeWorkUrl = (cardPublicId: string,) => {
+
+
+
+
+  return `/cards/${cardPublicId}/claude-work`
+}
+
+/**
+ * Stays set until it is finished explicitly. Keeps the original start time if Claude is already working on the card.
+ * @summary Mark a card as being worked on by Claude
+ */
+export const startClaudeWork = async (cardPublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<startClaudeWorkResponseSuccess> => {
+
+  return customFetch<startClaudeWorkResponseSuccess>(getStartClaudeWorkUrl(cardPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'PUT'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartClaudeWorkMutationKey = () => ['startClaudeWork'] as const;
+
+export const getStartClaudeWorkMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startClaudeWork>>, TError,StartClaudeWorkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startClaudeWork>>, TError,StartClaudeWorkMutationVariables, TContext> => {
+
+const mutationKey = getStartClaudeWorkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startClaudeWork>>, StartClaudeWorkMutationVariables> = (props) => {
+          const {cardPublicId} = props ?? {};
+
+          return  startClaudeWork(cardPublicId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartClaudeWorkMutationResult = NonNullable<Awaited<ReturnType<typeof startClaudeWork>>>
+
+    export type StartClaudeWorkMutationError = ApiError
+    export type StartClaudeWorkMutationVariables = {cardPublicId: string}
+
+    /**
+ * Stays set until it is finished explicitly. Keeps the original start time if Claude is already working on the card.
+ * @summary Mark a card as being worked on by Claude
+ */
+export const useStartClaudeWork = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startClaudeWork>>, TError,StartClaudeWorkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startClaudeWork>>,
+        TError,
+        StartClaudeWorkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartClaudeWorkMutationOptions(options), queryClient);
+    }
+
+export type finishClaudeWorkResponse204 = {
+  data: void
+  status: 204
+}
+
+export type finishClaudeWorkResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type finishClaudeWorkResponseSuccess = (finishClaudeWorkResponse204) & {
+  headers: Headers;
+};
+export type finishClaudeWorkResponseError = (finishClaudeWorkResponseDefault) & {
+  headers: Headers;
+};
+
+export const getFinishClaudeWorkUrl = (cardPublicId: string,) => {
+
+
+
+
+  return `/cards/${cardPublicId}/claude-work`
+}
+
+/**
+ * Does nothing if Claude isn't working on the card.
+ * @summary Mark Claude's work on a card as finished
+ */
+export const finishClaudeWork = async (cardPublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<finishClaudeWorkResponseSuccess> => {
+
+  return customFetch<finishClaudeWorkResponseSuccess>(getFinishClaudeWorkUrl(cardPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getFinishClaudeWorkMutationKey = () => ['finishClaudeWork'] as const;
+
+export const getFinishClaudeWorkMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof finishClaudeWork>>, TError,FinishClaudeWorkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof finishClaudeWork>>, TError,FinishClaudeWorkMutationVariables, TContext> => {
+
+const mutationKey = getFinishClaudeWorkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof finishClaudeWork>>, FinishClaudeWorkMutationVariables> = (props) => {
+          const {cardPublicId} = props ?? {};
+
+          return  finishClaudeWork(cardPublicId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FinishClaudeWorkMutationResult = NonNullable<Awaited<ReturnType<typeof finishClaudeWork>>>
+
+    export type FinishClaudeWorkMutationError = ApiError
+    export type FinishClaudeWorkMutationVariables = {cardPublicId: string}
+
+    /**
+ * Does nothing if Claude isn't working on the card.
+ * @summary Mark Claude's work on a card as finished
+ */
+export const useFinishClaudeWork = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof finishClaudeWork>>, TError,FinishClaudeWorkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof finishClaudeWork>>,
+        TError,
+        FinishClaudeWorkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFinishClaudeWorkMutationOptions(options), queryClient);
     }
 
 export type duplicateCardResponse201 = {

@@ -351,6 +351,7 @@ export const getByPublicId = async (
               description: includeCardDetails,
               listId: true,
               dueDate: true,
+              claudeStartedAt: true,
               cardNumber: true,
             },
             with: {
@@ -661,6 +662,7 @@ export const getBySlug = async (
               description: true,
               listId: true,
               dueDate: true,
+              claudeStartedAt: true,
               cardNumber: true,
             },
             with: {

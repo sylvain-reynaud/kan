@@ -40,18 +40,25 @@ import {
 import { db } from "../../common/session.util.js";
 import { toJson } from "../../common/to-json.util.js";
 
-type WithIsoDueDates<B> = B extends { lists: (infer L)[] }
+type WithIsoCardDates<B> = B extends { lists: (infer L)[] }
   ? Omit<B, "lists"> & {
       lists: (L extends { cards: (infer C)[] }
         ? Omit<L, "cards"> & {
-            cards: (Omit<C, "dueDate"> & { dueDate: string | null })[];
+            cards: (Omit<C, "dueDate" | "claudeStartedAt"> & {
+              dueDate: string | null;
+              claudeStartedAt: string | null;
+            })[];
           }
         : never)[];
     }
   : never;
 
-const withIsoDueDates = <
-  B extends { lists: { cards: { dueDate: Date | null }[] }[] },
+const withIsoCardDates = <
+  B extends {
+    lists: {
+      cards: { dueDate: Date | null; claudeStartedAt: Date | null }[];
+    }[];
+  },
 >(
   board: B,
 ) =>
@@ -62,9 +69,10 @@ const withIsoDueDates = <
       cards: list.cards.map((card) => ({
         ...card,
         dueDate: card.dueDate?.toISOString() ?? null,
+        claudeStartedAt: card.claudeStartedAt?.toISOString() ?? null,
       })),
     })),
-  }) as unknown as WithIsoDueDates<B>;
+  }) as unknown as WithIsoCardDates<B>;
 
 @Injectable()
 export class BoardService {
@@ -193,7 +201,7 @@ export class BoardService {
     );
 
     if (!(await canSeeMemberEmails(db, userId, board.workspaceId)))
-      return withIsoDueDates({
+      return withIsoCardDates({
         ...result,
         members: members.map(withoutEmails),
         workspace: {
@@ -202,7 +210,7 @@ export class BoardService {
         },
       });
 
-    return withIsoDueDates({
+    return withIsoCardDates({
       ...result,
       members,
       workspace: workspaceWithAvatarUrls,
@@ -255,7 +263,7 @@ export class BoardService {
         `Board with slug ${input.boardSlug} not found`,
       );
 
-    return withIsoDueDates(result);
+    return withIsoCardDates(result);
   }
 
   async create(input: {

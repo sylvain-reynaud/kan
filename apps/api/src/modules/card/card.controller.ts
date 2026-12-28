@@ -107,6 +107,37 @@ export class CardController {
     });
   }
 
+  @Put(":cardPublicId/claude-work")
+  @ApiOperation({
+    operationId: "startClaudeWork",
+    summary: "Mark a card as being worked on by Claude",
+    description:
+      "Stays set until it is finished explicitly. Keeps the original start time if Claude is already working on the card.",
+  })
+  @ApiParam({ name: "cardPublicId" })
+  @NoContent()
+  async startClaudeWork(
+    @CurrentUser() user: User,
+    @Param("cardPublicId") cardPublicId: string,
+  ) {
+    await this.cardService.startClaudeWork({ cardPublicId, userId: user.id });
+  }
+
+  @Delete(":cardPublicId/claude-work")
+  @ApiOperation({
+    operationId: "finishClaudeWork",
+    summary: "Mark Claude's work on a card as finished",
+    description: "Does nothing if Claude isn't working on the card.",
+  })
+  @ApiParam({ name: "cardPublicId" })
+  @NoContent()
+  async finishClaudeWork(
+    @CurrentUser() user: User,
+    @Param("cardPublicId") cardPublicId: string,
+  ) {
+    await this.cardService.finishClaudeWork({ cardPublicId, userId: user.id });
+  }
+
   @Post(":cardPublicId/duplicate")
   @ApiOperation({ operationId: "duplicateCard", summary: "Duplicate a card" })
   @ApiParam({ name: "cardPublicId" })
