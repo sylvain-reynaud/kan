@@ -26,7 +26,7 @@ export default function ClaudeBadge() {
   return (
     <Badge
       value={t`Claude is working`}
-      className="bg-[#d97757]/15 text-[#8f3f22] ring-[#d97757]/40 dark:bg-[#d97757]/20 dark:text-[#f3b39c] dark:ring-[#d97757]/50"
+      className="bg-[#d97757]/15 text-[#86391e] ring-[#d97757]/40 dark:bg-[#d97757]/20 dark:text-[#f3b39c] dark:ring-[#d97757]/50"
       iconLeft={<SiClaude aria-hidden="true" className={iconClass} />}
     />
   );
