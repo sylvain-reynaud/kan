@@ -303,7 +303,9 @@ test(
         },
       });
     });
+    const permissionsLoaded = page.waitForResponse("**/permissions/me");
     await page.reload();
+    await permissionsLoaded;
 
     await card(page, "Quick card").hover();
     await page.keyboard.press("a");

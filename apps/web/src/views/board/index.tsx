@@ -167,8 +167,6 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
   const { tooltipContent: createListShortcutTooltipContent } =
     useKeyboardShortcut(createListShortcut);
 
-  useArchiveHoveredCard({ enabled: canEditCard && !isTemplate && !isOpen });
-
   const updateBoard = useUpdateBoard();
 
   const { register, handleSubmit, setValue } = useForm<UpdateBoardInput>({
@@ -448,6 +446,10 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
   > | null>(null);
   const [dragListOrder, setDragListOrder] = useState<BoardList[] | null>(null);
   const lastOverIdRef = useRef<UniqueIdentifier | null>(null);
+
+  useArchiveHoveredCard({
+    enabled: canEditCard && !isTemplate && !isOpen && activeId === null,
+  });
 
   useEffect(() => {
     if (activeId == null) return;

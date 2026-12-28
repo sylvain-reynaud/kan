@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 
 import type { KeyboardShortcut } from "~/providers/keyboard-shortcuts";
 import { useCardArchive } from "~/hooks/useCardArchive";
@@ -18,24 +18,30 @@ const getHoveredCardId = () =>
 export function useArchiveHoveredCard({ enabled }: { enabled: boolean }) {
   const { i18n } = useLingui();
   const {
-    archive: { mutate, isPending },
+    archive: { mutateAsync },
   } = useCardArchive();
+  const archivingIds = useRef(new Set<string>());
 
   const shortcut = useMemo<KeyboardShortcut>(
     () => ({
       type: "PRESS",
       stroke: { key: CARD_MENU_SHORTCUTS.archive },
       action: () => {
-        if (!enabled || isPending) return;
+        if (!enabled) return;
         const cardPublicId = getHoveredCardId();
         if (!cardPublicId || isPlaceholderPublicId(cardPublicId)) return;
-        mutate({ cardPublicId });
+        if (archivingIds.current.has(cardPublicId)) return;
+        archivingIds.current.add(cardPublicId);
+        void mutateAsync({ cardPublicId })
+          // The mutation's onError already tells the user.
+          .catch(() => undefined)
+          .finally(() => archivingIds.current.delete(cardPublicId));
       },
       description: t`Archive card`,
       group: "ACTIONS",
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [enabled, isPending, mutate, i18n.locale],
+    [enabled, mutateAsync, i18n.locale],
   );
 
   useKeyboardShortcut(shortcut);
